@@ -9,9 +9,8 @@ import {
   type PaymentStatus,
 } from './components/FinancialCentre';
 import { MarketingCentre } from './components/MarketingCentre';
-import { getInitialSession } from './lib/auth';
+import { SettingsCentre } from './components/SettingsCentre';
 import { getAppConfig } from './lib/config';
-import { getSupabaseStatus } from './lib/supabase';
 
 type NavSection =
   | 'overview'
@@ -133,7 +132,7 @@ const NAV_ITEMS: { id: NavSection; label: string; shortLabel: string; roadmapSta
   { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Active' },
   { id: 'marketing', label: 'Marketing Centre', shortLabel: 'Market', roadmapStage: 'Stage 6 · Active' },
   { id: 'analytics', label: 'Analytics', shortLabel: 'Stats', roadmapStage: 'Stage 7 · Active' },
-  { id: 'settings', label: 'Settings', shortLabel: 'Setup', roadmapStage: 'Stage 1 / 8 · Ready' },
+  { id: 'settings', label: 'Settings', shortLabel: 'Setup', roadmapStage: 'Stage 8 · Active' },
 ];
 
 function formatMyr(value: number): string {
@@ -145,8 +144,6 @@ function formatMyr(value: number): string {
 
 export function App() {
   const appConfig = useMemo(() => getAppConfig(), []);
-  const supabaseStatus = useMemo(() => getSupabaseStatus(), []);
-  const initialSession = useMemo(() => getInitialSession(), []);
 
   const [darkMode, setDarkMode] = useState(true);
   const [activeNav, setActiveNav] = useState<NavSection>('overview');
@@ -312,8 +309,6 @@ export function App() {
     ? 'border-slate-800 bg-slate-950/70'
     : 'border-slate-200 bg-slate-50';
   const mutedText = darkMode ? 'text-slate-400' : 'text-slate-600';
-
-  const currentNavMeta = NAV_ITEMS.find((item) => item.id === activeNav) ?? NAV_ITEMS[0];
 
   return (
     <div className={`min-h-screen pb-24 md:pb-10 transition-colors ${themeClasses}`}>
@@ -747,98 +742,11 @@ export function App() {
         )}
 
         {activeNav === 'settings' && (
-          <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold">Settings &amp; System Architecture Status</h2>
-                <p className={`text-xs ${mutedText}`}>
-                  Session mode: {initialSession.mode} ({initialSession.role})
-                </p>
-              </div>
-              <span className="rounded bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                {currentNavMeta.roadmapStage}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className={`rounded-lg border p-3.5 space-y-1.5 text-xs ${subBoxClasses}`}>
-                <p className="font-semibold">Supabase Database Status</p>
-                <p className={mutedText}>{supabaseStatus.message}</p>
-                <p className={mutedText}>Endpoint: {supabaseStatus.urlPreview}</p>
-              </div>
-
-              <div className={`rounded-lg border p-3.5 space-y-1.5 text-xs ${subBoxClasses}`}>
-                <p className="font-semibold">RM0 Operating Rules</p>
-                <p className={mutedText}>
-                  Primary Currency: {appConfig.currency} · Initial Budget: {appConfig.budgetMode}
-                </p>
-                <p className={mutedText}>
-                  Never stores social media or bank passwords; human approval required for money
-                  actions.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleSelectNav('overview')}
-              className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950"
-            >
-              Back to Overview
-            </button>
-          </section>
+          <SettingsCentre
+            darkMode={darkMode}
+            onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+          />
         )}
-
-        {activeNav !== 'overview' &&
-          activeNav !== 'creator' &&
-          activeNav !== 'ecommerce' &&
-          activeNav !== 'finance' &&
-          activeNav !== 'ai' &&
-          activeNav !== 'marketing' &&
-          activeNav !== 'analytics' &&
-          activeNav !== 'settings' && (
-            <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold">{currentNavMeta.label}</h2>
-                  <p className={`text-xs ${mutedText}`}>
-                    Connected to CLIP COMMAND V2 navigation &amp; MYR state.
-                  </p>
-                </div>
-                <span className="rounded bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                  {currentNavMeta.roadmapStage}
-                </span>
-              </div>
-
-              <p className={`text-sm ${mutedText}`}>
-                This module is wired into CLIP COMMAND V2 with honest status reporting. Full
-                workflows, tables, and API-aware setup checks for{' '}
-                <strong>{currentNavMeta.label}</strong> are scheduled in the roadmap stage above
-                without pretending unconfigured APIs are live.
-              </p>
-
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleSelectNav('overview')}
-                  className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950"
-                >
-                  Back to Overview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectNav('analytics')}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
-                    darkMode
-                      ? 'border-slate-700 text-slate-200'
-                      : 'border-slate-300 text-slate-800'
-                  }`}
-                >
-                  Open Analytics
-                </button>
-              </div>
-            </section>
-          )}
       </main>
 
       {/* Mobile-First Bottom Navigation for iPhone */}
