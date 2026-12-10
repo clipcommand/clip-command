@@ -11,7 +11,9 @@ export const appConfig = {
   supabaseAnonKey: viteEnv?.VITE_SUPABASE_ANON_KEY ?? '',
   isSupabaseConfigured: Boolean(
     viteEnv?.VITE_SUPABASE_URL && viteEnv?.VITE_SUPABASE_ANON_KEY
-  ),
+  ),  
+  version: '1.0.0',
+  budgetMode: 'monthly',
 };
 
 export function getAppConfig() {
