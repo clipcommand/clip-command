@@ -82,7 +82,9 @@ export const SettingsCentre: React.FC<SettingsCentreProps> = ({
         <div className={`rounded-xl border p-4 space-y-1.5 text-xs ${cardClass}`}>
           <p className="font-bold">Supabase Connection Status</p>
           <p className="font-semibold text-amber-300">
-            {supabaseStatus.configured ? 'Environment Configured' : 'Local / Unconfigured Preview'}
+            {supabaseStatus.urlPreview && supabaseStatus.urlPreview !== 'Not configured'
+              ? 'Environment Configured'
+              : 'Local / Unconfigured Preview'}
           </p>
           <p className={mutedClass}>{supabaseStatus.message}</p>
           <p className={mutedClass}>Endpoint: {supabaseStatus.urlPreview}</p>
