@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { CreatorCommand } from './components/CreatorCommand';
 import {
   FinancialCentre,
   type FinancialRecord,
@@ -122,7 +123,7 @@ const INITIAL_RECORDS: FinancialRecord[] = [
 
 const NAV_ITEMS: { id: NavSection; label: string; shortLabel: string; roadmapStage: string }[] = [
   { id: 'overview', label: 'Overview', shortLabel: 'Home', roadmapStage: 'Stage 1 · Active' },
-  { id: 'creator', label: 'Creator Command', shortLabel: 'Creator', roadmapStage: 'Stage 3 · Planned' },
+  { id: 'creator', label: 'Creator Command', shortLabel: 'Creator', roadmapStage: 'Stage 3 · Active' },
   { id: 'ecommerce', label: 'E-commerce Command', shortLabel: 'Store', roadmapStage: 'Stage 4 · Planned' },
   { id: 'finance', label: 'Financial Centre', shortLabel: 'Finance', roadmapStage: 'Stage 2 · Active' },
   { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Planned' },
@@ -180,7 +181,10 @@ export function App() {
           ? {
               ...rec,
               paymentStatus: nextStatus,
-              actualPaymentDate: nextStatus === 'Paid' ? rec.actualPaymentDate || '2026-12-11' : rec.actualPaymentDate,
+              actualPaymentDate:
+                nextStatus === 'Paid'
+                  ? rec.actualPaymentDate || '2026-12-11'
+                  : rec.actualPaymentDate,
             }
           : rec
       )
@@ -227,17 +231,37 @@ export function App() {
     const estimatedProfit = grossRevenue - totalExpenses;
 
     const creatorIncome = records
-      .filter((e) => e.division === 'creator' && e.entryType === 'income' && e.paymentStatus === 'Paid')
+      .filter(
+        (e) =>
+          e.division === 'creator' &&
+          e.entryType === 'income' &&
+          e.paymentStatus === 'Paid'
+      )
       .reduce((sum, e) => sum + e.myrAmount, 0);
     const creatorExpense = records
-      .filter((e) => e.division === 'creator' && e.entryType === 'expense' && e.paymentStatus !== 'Cancelled')
+      .filter(
+        (e) =>
+          e.division === 'creator' &&
+          e.entryType === 'expense' &&
+          e.paymentStatus !== 'Cancelled'
+      )
       .reduce((sum, e) => sum + e.myrAmount, 0);
 
     const ecomIncome = records
-      .filter((e) => e.division === 'ecommerce' && e.entryType === 'income' && e.paymentStatus === 'Paid')
+      .filter(
+        (e) =>
+          e.division === 'ecommerce' &&
+          e.entryType === 'income' &&
+          e.paymentStatus === 'Paid'
+      )
       .reduce((sum, e) => sum + e.myrAmount, 0);
     const ecomExpense = records
-      .filter((e) => e.division === 'ecommerce' && e.entryType === 'expense' && e.paymentStatus !== 'Cancelled')
+      .filter(
+        (e) =>
+          e.division === 'ecommerce' &&
+          e.entryType === 'expense' &&
+          e.paymentStatus !== 'Cancelled'
+      )
       .reduce((sum, e) => sum + e.myrAmount, 0);
 
     const activeCreatorEntries = records.filter((e) => e.division === 'creator').length;
@@ -475,9 +499,7 @@ export function App() {
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               <div className={`rounded-xl border p-4 ${cardClasses}`}>
                 <p className={`text-xs ${mutedText}`}>Total Recorded Revenue</p>
-                <p className="mt-1 text-lg font-bold">
-                  {formatMyr(metrics.grossRevenue)}
-                </p>
+                <p className="mt-1 text-lg font-bold">{formatMyr(metrics.grossRevenue)}</p>
                 <p className={`mt-1 text-[11px] ${mutedText}`}>Paid + Pending combined</p>
               </div>
 
@@ -507,9 +529,7 @@ export function App() {
 
               <div className={`rounded-xl border p-4 col-span-2 sm:col-span-1 ${cardClasses}`}>
                 <p className={`text-xs ${mutedText}`}>Realised Profit</p>
-                <p className="mt-1 text-lg font-bold">
-                  {formatMyr(metrics.realisedProfit)}
-                </p>
+                <p className="mt-1 text-lg font-bold">{formatMyr(metrics.realisedProfit)}</p>
                 <p className={`mt-1 text-[11px] ${mutedText}`}>
                   Est. Profit: {formatMyr(metrics.estimatedProfit)}
                 </p>
@@ -526,7 +546,8 @@ export function App() {
                   </span>
                 </div>
                 <p className={`text-xs ${mutedText}`}>
-                  Video clipping, Content Rewards, TikTok, Shorts, affiliates &amp; brand deals ({metrics.activeCreatorEntries} ledger entries).
+                  Video clipping, Content Rewards, TikTok, Shorts, affiliates &amp; brand deals (
+                  {metrics.activeCreatorEntries} ledger entries).
                 </p>
                 <button
                   type="button"
@@ -545,7 +566,8 @@ export function App() {
                   </span>
                 </div>
                 <p className={`text-xs ${mutedText}`}>
-                  Product research, suppliers, order fulfilment, margins &amp; returns ({metrics.activeEcomEntries} ledger entries).
+                  Product research, suppliers, order fulfilment, margins &amp; returns (
+                  {metrics.activeEcomEntries} ledger entries).
                 </p>
                 <button
                   type="button"
@@ -681,7 +703,8 @@ export function App() {
                       <div className="pr-2">
                         <p className="font-medium">{item.description}</p>
                         <p className={mutedText}>
-                          {item.division.toUpperCase()} · {item.paymentStatus} · {item.transactionDate}
+                          {item.division.toUpperCase()} · {item.paymentStatus} ·{' '}
+                          {item.transactionDate}
                         </p>
                       </div>
                       <span
@@ -698,6 +721,10 @@ export function App() {
               </div>
             </section>
           </>
+        )}
+
+        {activeNav === 'creator' && (
+          <CreatorCommand onAddFinancialRecord={handleAddRecord} darkMode={darkMode} />
         )}
 
         {activeNav === 'finance' && (
@@ -736,7 +763,8 @@ export function App() {
                   Primary Currency: {appConfig.currency} · Initial Budget: {appConfig.budgetMode}
                 </p>
                 <p className={mutedText}>
-                  Never stores social media or bank passwords; human approval required for money actions.
+                  Never stores social media or bank passwords; human approval required for money
+                  actions.
                 </p>
               </div>
             </div>
@@ -751,66 +779,74 @@ export function App() {
           </section>
         )}
 
-        {activeNav !== 'overview' && activeNav !== 'finance' && activeNav !== 'settings' && (
-          <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold">{currentNavMeta.label}</h2>
-                <p className={`text-xs ${mutedText}`}>
-                  Connected to CLIP COMMAND V2 navigation &amp; MYR state.
-                </p>
-              </div>
-              <span className="rounded bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                {currentNavMeta.roadmapStage}
-              </span>
-            </div>
-
-            {activeNav === 'ai' && (
-              <div className="space-y-2">
-                <p className={`text-xs font-semibold ${mutedText}`}>
-                  10 Planned AI Workforce Assistants (No Autonomous Background Bots Without Infrastructure):
-                </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {AI_ROSTER_PREVIEW.map((agentName, idx) => (
-                    <div
-                      key={agentName}
-                      className={`rounded-lg border px-3 py-2 text-xs ${subBoxClasses}`}
-                    >
-                      {idx + 1}. {agentName} — <span className={mutedText}>Manual / API-gated</span>
-                    </div>
-                  ))}
+        {activeNav !== 'overview' &&
+          activeNav !== 'creator' &&
+          activeNav !== 'finance' &&
+          activeNav !== 'settings' && (
+            <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold">{currentNavMeta.label}</h2>
+                  <p className={`text-xs ${mutedText}`}>
+                    Connected to CLIP COMMAND V2 navigation &amp; MYR state.
+                  </p>
                 </div>
+                <span className="rounded bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
+                  {currentNavMeta.roadmapStage}
+                </span>
               </div>
-            )}
 
-            {activeNav !== 'ai' && (
-              <p className={`text-sm ${mutedText}`}>
-                This module is wired into CLIP COMMAND V2 with honest status reporting. Full
-                workflows, tables, and API-aware setup checks for <strong>{currentNavMeta.label}</strong>{' '}
-                are scheduled in the roadmap stage above without pretending unconfigured APIs are live.
-              </p>
-            )}
+              {activeNav === 'ai' && (
+                <div className="space-y-2">
+                  <p className={`text-xs font-semibold ${mutedText}`}>
+                    10 Planned AI Workforce Assistants (No Autonomous Background Bots Without
+                    Infrastructure):
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {AI_ROSTER_PREVIEW.map((agentName, idx) => (
+                      <div
+                        key={agentName}
+                        className={`rounded-lg border px-3 py-2 text-xs ${subBoxClasses}`}
+                      >
+                        {idx + 1}. {agentName} —{' '}
+                        <span className={mutedText}>Manual / API-gated</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => handleSelectNav('overview')}
-                className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950"
-              >
-                Back to Overview
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectNav('finance')}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
-                  darkMode ? 'border-slate-700 text-slate-200' : 'border-slate-300 text-slate-800'
-                }`}
-              >
-                Open Financial Centre
-              </button>
-            </div>
-          </section>
-        )}
+              {activeNav !== 'ai' && (
+                <p className={`text-sm ${mutedText}`}>
+                  This module is wired into CLIP COMMAND V2 with honest status reporting. Full
+                  workflows, tables, and API-aware setup checks for{' '}
+                  <strong>{currentNavMeta.label}</strong> are scheduled in the roadmap stage above
+                  without pretending unconfigured APIs are live.
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleSelectNav('overview')}
+                  className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950"
+                >
+                  Back to Overview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectNav('creator')}
+                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
+                    darkMode
+                      ? 'border-slate-700 text-slate-200'
+                      : 'border-slate-300 text-slate-800'
+                  }`}
+                >
+                  Open Creator Command
+                </button>
+              </div>
+            </section>
+          )}
       </main>
 
       {/* Mobile-First Bottom Navigation for iPhone */}
