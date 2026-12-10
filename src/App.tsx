@@ -1,4 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import {
+  FinancialCentre,
+  type FinancialRecord,
+  type PaymentStatus,
+} from './components/FinancialCentre';
 import { getInitialSession } from './lib/auth';
 import { getAppConfig } from './lib/config';
 import { getSupabaseStatus } from './lib/supabase';
@@ -15,86 +20,103 @@ type NavSection =
 
 type DivisionFilter = 'all' | 'creator' | 'ecommerce';
 type TimeframeOption = 'daily' | 'weekly' | 'monthly' | 'annual';
-type PaymentStatus = 'Paid' | 'Pending' | 'Processing';
 
-interface LedgerEntry {
-  id: string;
-  title: string;
-  division: 'creator' | 'ecommerce';
-  category: string;
-  type: 'income' | 'expense';
-  amountMyr: number;
-  status: PaymentStatus;
-  timeframe: TimeframeOption;
-  dateLabel: string;
-}
-
-const INITIAL_LEDGER: LedgerEntry[] = [
+const INITIAL_RECORDS: FinancialRecord[] = [
   {
-    id: 'TXN-001',
-    title: 'Content Rewards Clip Payout — Hook Batch #4',
+    id: 'FIN-001',
+    entryType: 'income',
     division: 'creator',
     category: 'Content Rewards',
-    type: 'income',
-    amountMyr: 640.0,
-    status: 'Paid',
-    timeframe: 'monthly',
-    dateLabel: '2026-12-04',
+    sourcePlatform: 'Content Rewards',
+    referenceCode: 'CR-104',
+    description: 'Content Rewards Clip Payout — Hook Batch #4',
+    originalCurrency: 'MYR',
+    originalAmount: 640.0,
+    exchangeRateToMyr: 1.0,
+    myrAmount: 640.0,
+    paymentStatus: 'Paid',
+    transactionDate: '2026-12-04',
+    actualPaymentDate: '2026-12-04',
   },
   {
-    id: 'TXN-002',
-    title: 'Short-Form Affiliate Commission',
+    id: 'FIN-002',
+    entryType: 'income',
     division: 'creator',
     category: 'Affiliate commissions',
-    type: 'income',
-    amountMyr: 285.5,
-    status: 'Pending',
-    timeframe: 'weekly',
-    dateLabel: '2026-12-08',
+    sourcePlatform: 'TikTok Shop',
+    referenceCode: 'AFF-209',
+    description: 'Short-Form Affiliate Commission',
+    originalCurrency: 'MYR',
+    originalAmount: 285.5,
+    exchangeRateToMyr: 1.0,
+    myrAmount: 285.5,
+    paymentStatus: 'Pending',
+    transactionDate: '2026-12-08',
+    expectedPaymentDate: '2026-12-20',
   },
   {
-    id: 'TXN-003',
-    title: 'Supplier Sourcing — Desk & Clip Gear',
+    id: 'FIN-003',
+    entryType: 'expense',
     division: 'ecommerce',
     category: 'Supplier payments',
-    type: 'expense',
-    amountMyr: 410.0,
-    status: 'Paid',
-    timeframe: 'monthly',
-    dateLabel: '2026-12-03',
+    sourcePlatform: 'Alibaba',
+    referenceCode: 'SUP-018',
+    description: 'Supplier Sourcing — Desk & Clip Gear',
+    originalCurrency: 'MYR',
+    originalAmount: 410.0,
+    exchangeRateToMyr: 1.0,
+    myrAmount: 410.0,
+    paymentStatus: 'Paid',
+    transactionDate: '2026-12-03',
+    actualPaymentDate: '2026-12-03',
   },
   {
-    id: 'TXN-004',
-    title: 'Direct Storefront Order #1042',
+    id: 'FIN-004',
+    entryType: 'income',
     division: 'ecommerce',
     category: 'Product sales',
-    type: 'income',
-    amountMyr: 520.0,
-    status: 'Paid',
-    timeframe: 'daily',
-    dateLabel: '2026-12-10',
+    sourcePlatform: 'Direct Store',
+    referenceCode: 'ORD-1042',
+    description: 'Direct Storefront Order #1042',
+    originalCurrency: 'MYR',
+    originalAmount: 520.0,
+    exchangeRateToMyr: 1.0,
+    myrAmount: 520.0,
+    paymentStatus: 'Paid',
+    transactionDate: '2026-12-10',
+    actualPaymentDate: '2026-12-10',
   },
   {
-    id: 'TXN-005',
-    title: 'Order #1045 Pending Settlement',
+    id: 'FIN-005',
+    entryType: 'income',
     division: 'ecommerce',
     category: 'Dropshipping',
-    type: 'income',
-    amountMyr: 310.0,
-    status: 'Pending',
-    timeframe: 'weekly',
-    dateLabel: '2026-12-09',
+    sourcePlatform: 'CJdropshipping',
+    referenceCode: 'ORD-1045',
+    description: 'Order #1045 Pending Settlement',
+    originalCurrency: 'MYR',
+    originalAmount: 310.0,
+    exchangeRateToMyr: 1.0,
+    myrAmount: 310.0,
+    paymentStatus: 'Pending',
+    transactionDate: '2026-12-09',
+    expectedPaymentDate: '2026-12-18',
   },
   {
-    id: 'TXN-006',
-    title: 'Creator Editing & Storage Tools',
+    id: 'FIN-006',
+    entryType: 'expense',
     division: 'creator',
     category: 'Software',
-    type: 'expense',
-    amountMyr: 95.0,
-    status: 'Paid',
-    timeframe: 'monthly',
-    dateLabel: '2026-12-01',
+    sourcePlatform: 'Canva / Tools',
+    referenceCode: 'TOOL-007',
+    description: 'Creator Editing & Design Tools',
+    originalCurrency: 'MYR',
+    originalAmount: 95.0,
+    exchangeRateToMyr: 1.0,
+    myrAmount: 95.0,
+    paymentStatus: 'Paid',
+    transactionDate: '2026-12-01',
+    actualPaymentDate: '2026-12-01',
   },
 ];
 
@@ -102,7 +124,7 @@ const NAV_ITEMS: { id: NavSection; label: string; shortLabel: string; roadmapSta
   { id: 'overview', label: 'Overview', shortLabel: 'Home', roadmapStage: 'Stage 1 · Active' },
   { id: 'creator', label: 'Creator Command', shortLabel: 'Creator', roadmapStage: 'Stage 3 · Planned' },
   { id: 'ecommerce', label: 'E-commerce Command', shortLabel: 'Store', roadmapStage: 'Stage 4 · Planned' },
-  { id: 'finance', label: 'Financial Centre', shortLabel: 'Finance', roadmapStage: 'Stage 2 · Next Up' },
+  { id: 'finance', label: 'Financial Centre', shortLabel: 'Finance', roadmapStage: 'Stage 2 · Active' },
   { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Planned' },
   { id: 'marketing', label: 'Marketing Centre', shortLabel: 'Market', roadmapStage: 'Stage 6 · Planned' },
   { id: 'analytics', label: 'Analytics', shortLabel: 'Stats', roadmapStage: 'Stage 7 · Planned' },
@@ -139,56 +161,87 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [division, setDivision] = useState<DivisionFilter>('all');
   const [timeframe, setTimeframe] = useState<TimeframeOption>('monthly');
-  const [ledger, setLedger] = useState<LedgerEntry[]>(INITIAL_LEDGER);
+  const [records, setRecords] = useState<FinancialRecord[]>(INITIAL_RECORDS);
+
   const [quickTitle, setQuickTitle] = useState('');
   const [quickAmount, setQuickAmount] = useState('');
   const [quickType, setQuickType] = useState<'income' | 'expense'>('income');
   const [quickDivision, setQuickDivision] = useState<'creator' | 'ecommerce'>('creator');
   const [quickStatus, setQuickStatus] = useState<'Paid' | 'Pending'>('Paid');
 
-  const filteredEntries = useMemo(() => {
-    return ledger.filter((entry) => division === 'all' || entry.division === division);
-  }, [ledger, division]);
+  function handleAddRecord(newRecord: FinancialRecord) {
+    setRecords((prev) => [newRecord, ...prev]);
+  }
+
+  function handleUpdateStatus(id: string, nextStatus: PaymentStatus) {
+    setRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === id
+          ? {
+              ...rec,
+              paymentStatus: nextStatus,
+              actualPaymentDate: nextStatus === 'Paid' ? rec.actualPaymentDate || '2026-12-11' : rec.actualPaymentDate,
+            }
+          : rec
+      )
+    );
+  }
+
+  const filteredRecords = useMemo(() => {
+    return records.filter((entry) => division === 'all' || entry.division === division);
+  }, [records, division]);
 
   const metrics = useMemo(() => {
-    const scope = filteredEntries;
+    const scope = filteredRecords;
     const grossRevenue = scope
-      .filter((e) => e.type === 'income')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
+      .filter(
+        (e) =>
+          e.entryType === 'income' &&
+          e.paymentStatus !== 'Cancelled' &&
+          e.paymentStatus !== 'Rejected'
+      )
+      .reduce((sum, e) => sum + e.myrAmount, 0);
 
     const receivedIncome = scope
-      .filter((e) => e.type === 'income' && e.status === 'Paid')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
+      .filter((e) => e.entryType === 'income' && e.paymentStatus === 'Paid')
+      .reduce((sum, e) => sum + e.myrAmount, 0);
 
     const pendingIncome = scope
-      .filter((e) => e.type === 'income' && e.status !== 'Paid')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
+      .filter(
+        (e) =>
+          e.entryType === 'income' &&
+          (e.paymentStatus === 'Pending' ||
+            e.paymentStatus === 'Expected' ||
+            e.paymentStatus === 'Approved' ||
+            e.paymentStatus === 'Processing')
+      )
+      .reduce((sum, e) => sum + e.myrAmount, 0);
 
     const totalExpenses = scope
-      .filter((e) => e.type === 'expense')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
+      .filter((e) => e.entryType === 'expense' && e.paymentStatus !== 'Cancelled')
+      .reduce((sum, e) => sum + e.myrAmount, 0);
 
     // Realised profit strictly uses received cash minus recorded expenses
     const realisedProfit = receivedIncome - totalExpenses;
-    // Estimated profit reflects total recorded income minus recorded expenses (never treated as cash)
+    // Estimated profit reflects total recorded revenue minus recorded expenses (never treated as cash)
     const estimatedProfit = grossRevenue - totalExpenses;
 
-    const creatorIncome = ledger
-      .filter((e) => e.division === 'creator' && e.type === 'income' && e.status === 'Paid')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
-    const creatorExpense = ledger
-      .filter((e) => e.division === 'creator' && e.type === 'expense')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
+    const creatorIncome = records
+      .filter((e) => e.division === 'creator' && e.entryType === 'income' && e.paymentStatus === 'Paid')
+      .reduce((sum, e) => sum + e.myrAmount, 0);
+    const creatorExpense = records
+      .filter((e) => e.division === 'creator' && e.entryType === 'expense' && e.paymentStatus !== 'Cancelled')
+      .reduce((sum, e) => sum + e.myrAmount, 0);
 
-    const ecomIncome = ledger
-      .filter((e) => e.division === 'ecommerce' && e.type === 'income' && e.status === 'Paid')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
-    const ecomExpense = ledger
-      .filter((e) => e.division === 'ecommerce' && e.type === 'expense')
-      .reduce((sum, e) => sum + e.amountMyr, 0);
+    const ecomIncome = records
+      .filter((e) => e.division === 'ecommerce' && e.entryType === 'income' && e.paymentStatus === 'Paid')
+      .reduce((sum, e) => sum + e.myrAmount, 0);
+    const ecomExpense = records
+      .filter((e) => e.division === 'ecommerce' && e.entryType === 'expense' && e.paymentStatus !== 'Cancelled')
+      .reduce((sum, e) => sum + e.myrAmount, 0);
 
-    const activeCreatorEntries = ledger.filter((e) => e.division === 'creator').length;
-    const activeEcomEntries = ledger.filter((e) => e.division === 'ecommerce').length;
+    const activeCreatorEntries = records.filter((e) => e.division === 'creator').length;
+    const activeEcomEntries = records.filter((e) => e.division === 'ecommerce').length;
 
     return {
       grossRevenue,
@@ -202,26 +255,31 @@ export function App() {
       activeCreatorEntries,
       activeEcomEntries,
     };
-  }, [filteredEntries, ledger]);
+  }, [filteredRecords, records]);
 
   function handleAddQuickEntry(e: React.FormEvent) {
     e.preventDefault();
     const numeric = parseFloat(quickAmount);
     if (!quickTitle.trim() || Number.isNaN(numeric) || numeric <= 0) return;
 
-    const newEntry: LedgerEntry = {
-      id: `TXN-${String(ledger.length + 1).padStart(3, '0')}`,
-      title: quickTitle.trim(),
+    const newRecord: FinancialRecord = {
+      id: `FIN-${String(records.length + 1).padStart(3, '0')}`,
+      entryType: quickType,
       division: quickDivision,
-      category: quickType === 'income' ? 'Creator / Store Revenue' : 'Operations',
-      type: quickType,
-      amountMyr: numeric,
-      status: quickStatus,
-      timeframe,
-      dateLabel: '2026-12-10',
+      category: quickType === 'income' ? 'Other business income' : 'Business operations',
+      sourcePlatform: 'Quick Entry',
+      referenceCode: `QE-${Date.now().toString().slice(-4)}`,
+      description: quickTitle.trim(),
+      originalCurrency: 'MYR',
+      originalAmount: Number(numeric.toFixed(2)),
+      exchangeRateToMyr: 1.0,
+      myrAmount: Number(numeric.toFixed(2)),
+      paymentStatus: quickStatus,
+      transactionDate: '2026-12-11',
+      actualPaymentDate: quickStatus === 'Paid' ? '2026-12-11' : undefined,
     };
 
-    setLedger((prev) => [newEntry, ...prev]);
+    handleAddRecord(newRecord);
     setQuickTitle('');
     setQuickAmount('');
   }
@@ -505,7 +563,16 @@ export function App() {
                 onSubmit={handleAddQuickEntry}
                 className={`rounded-xl border p-4 space-y-3 ${cardClasses}`}
               >
-                <h2 className="text-sm font-semibold">Quick Record Entry (MYR)</h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold">Quick Record Entry (MYR)</h2>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectNav('finance')}
+                    className="text-xs font-medium text-emerald-400 hover:underline"
+                  >
+                    Full Financial Centre →
+                  </button>
+                </div>
                 <div>
                   <label className={`block text-xs mb-1 ${mutedText}`}>Description</label>
                   <input
@@ -603,27 +670,27 @@ export function App() {
               <div className={`rounded-xl border p-4 space-y-2.5 ${cardClasses}`}>
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold">Recent Activity ({timeframe})</h2>
-                  <span className={`text-xs ${mutedText}`}>{filteredEntries.length} items</span>
+                  <span className={`text-xs ${mutedText}`}>{filteredRecords.length} items</span>
                 </div>
                 <div className="space-y-2 max-h-72 overflow-y-auto">
-                  {filteredEntries.map((item) => (
+                  {filteredRecords.map((item) => (
                     <div
                       key={item.id}
                       className={`flex items-center justify-between rounded-lg border p-2.5 text-xs ${subBoxClasses}`}
                     >
                       <div className="pr-2">
-                        <p className="font-medium">{item.title}</p>
+                        <p className="font-medium">{item.description}</p>
                         <p className={mutedText}>
-                          {item.division.toUpperCase()} · {item.status} · {item.dateLabel}
+                          {item.division.toUpperCase()} · {item.paymentStatus} · {item.transactionDate}
                         </p>
                       </div>
                       <span
                         className={`font-semibold whitespace-nowrap ${
-                          item.type === 'income' ? 'text-emerald-400' : 'text-rose-400'
+                          item.entryType === 'income' ? 'text-emerald-400' : 'text-rose-400'
                         }`}
                       >
-                        {item.type === 'income' ? '+' : '-'}
-                        {formatMyr(item.amountMyr)}
+                        {item.entryType === 'income' ? '+' : '-'}
+                        {formatMyr(item.myrAmount)}
                       </span>
                     </div>
                   ))}
@@ -631,6 +698,15 @@ export function App() {
               </div>
             </section>
           </>
+        )}
+
+        {activeNav === 'finance' && (
+          <FinancialCentre
+            records={records}
+            onAddRecord={handleAddRecord}
+            onUpdateStatus={handleUpdateStatus}
+            darkMode={darkMode}
+          />
         )}
 
         {activeNav === 'settings' && (
@@ -675,7 +751,7 @@ export function App() {
           </section>
         )}
 
-        {activeNav !== 'overview' && activeNav !== 'settings' && (
+        {activeNav !== 'overview' && activeNav !== 'finance' && activeNav !== 'settings' && (
           <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -725,12 +801,12 @@ export function App() {
               </button>
               <button
                 type="button"
-                onClick={() => handleSelectNav('settings')}
+                onClick={() => handleSelectNav('finance')}
                 className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
                   darkMode ? 'border-slate-700 text-slate-200' : 'border-slate-300 text-slate-800'
                 }`}
               >
-                View Setup Status
+                Open Financial Centre
               </button>
             </div>
           </section>
