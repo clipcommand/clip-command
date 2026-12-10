@@ -14,4 +14,8 @@ export const appConfig = {
   ),
 };
 
+export function getAppConfig() {
+  return appConfig;
+}
+
 export default appConfig;
