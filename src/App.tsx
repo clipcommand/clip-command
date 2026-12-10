@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AiWorkforce } from './components/AiWorkforce';
 import { CreatorCommand } from './components/CreatorCommand';
 import { EcommerceCommand } from './components/EcommerceCommand';
 import {
@@ -127,23 +128,10 @@ const NAV_ITEMS: { id: NavSection; label: string; shortLabel: string; roadmapSta
   { id: 'creator', label: 'Creator Command', shortLabel: 'Creator', roadmapStage: 'Stage 3 · Active' },
   { id: 'ecommerce', label: 'E-commerce Command', shortLabel: 'Store', roadmapStage: 'Stage 4 · Active' },
   { id: 'finance', label: 'Financial Centre', shortLabel: 'Finance', roadmapStage: 'Stage 2 · Active' },
-  { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Planned' },
+  { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Active' },
   { id: 'marketing', label: 'Marketing Centre', shortLabel: 'Market', roadmapStage: 'Stage 6 · Planned' },
   { id: 'analytics', label: 'Analytics', shortLabel: 'Stats', roadmapStage: 'Stage 7 · Planned' },
   { id: 'settings', label: 'Settings', shortLabel: 'Setup', roadmapStage: 'Stage 1 / 8 · Ready' },
-];
-
-const AI_ROSTER_PREVIEW = [
-  'Product Research Agent',
-  'Supplier Research Agent',
-  'Product Listing Agent',
-  'Content Assistant',
-  'Campaign Manager',
-  'Publishing Assistant',
-  'Customer Service Assistant',
-  'Financial Analyst',
-  'Business Performance Analyst',
-  'Marketing Strategist',
 ];
 
 function formatMyr(value: number): string {
@@ -741,6 +729,8 @@ export function App() {
           />
         )}
 
+        {activeNav === 'ai' && <AiWorkforce darkMode={darkMode} />}
+
         {activeNav === 'settings' && (
           <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -788,6 +778,7 @@ export function App() {
           activeNav !== 'creator' &&
           activeNav !== 'ecommerce' &&
           activeNav !== 'finance' &&
+          activeNav !== 'ai' &&
           activeNav !== 'settings' && (
             <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -802,34 +793,12 @@ export function App() {
                 </span>
               </div>
 
-              {activeNav === 'ai' && (
-                <div className="space-y-2">
-                  <p className={`text-xs font-semibold ${mutedText}`}>
-                    10 Planned AI Workforce Assistants (No Autonomous Background Bots Without
-                    Infrastructure):
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {AI_ROSTER_PREVIEW.map((agentName, idx) => (
-                      <div
-                        key={agentName}
-                        className={`rounded-lg border px-3 py-2 text-xs ${subBoxClasses}`}
-                      >
-                        {idx + 1}. {agentName} —{' '}
-                        <span className={mutedText}>Manual / API-gated</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeNav !== 'ai' && (
-                <p className={`text-sm ${mutedText}`}>
-                  This module is wired into CLIP COMMAND V2 with honest status reporting. Full
-                  workflows, tables, and API-aware setup checks for{' '}
-                  <strong>{currentNavMeta.label}</strong> are scheduled in the roadmap stage above
-                  without pretending unconfigured APIs are live.
-                </p>
-              )}
+              <p className={`text-sm ${mutedText}`}>
+                This module is wired into CLIP COMMAND V2 with honest status reporting. Full
+                workflows, tables, and API-aware setup checks for{' '}
+                <strong>{currentNavMeta.label}</strong> are scheduled in the roadmap stage above
+                without pretending unconfigured APIs are live.
+              </p>
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <button
@@ -841,14 +810,14 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSelectNav('ecommerce')}
+                  onClick={() => handleSelectNav('ai')}
                   className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
                     darkMode
                       ? 'border-slate-700 text-slate-200'
                       : 'border-slate-300 text-slate-800'
                   }`}
                 >
-                  Open E-commerce Command
+                  Open AI Workforce
                 </button>
               </div>
             </section>
