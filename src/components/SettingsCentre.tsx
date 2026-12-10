@@ -79,7 +79,6 @@ export const SettingsCentre: React.FC<SettingsCentreProps> = ({
             Built for zero-cost startup workflows with optional SaaS scaling later.
           </p>
         </div>
-
         <div className={`rounded-xl border p-4 space-y-1.5 text-xs ${cardClass}`}>
           <p className="font-bold">Supabase Connection Status</p>
           <p className="font-semibold text-amber-300">
