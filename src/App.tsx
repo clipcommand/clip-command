@@ -7,6 +7,7 @@ import {
   type FinancialRecord,
   type PaymentStatus,
 } from './components/FinancialCentre';
+import { MarketingCentre } from './components/MarketingCentre';
 import { getInitialSession } from './lib/auth';
 import { getAppConfig } from './lib/config';
 import { getSupabaseStatus } from './lib/supabase';
@@ -129,7 +130,7 @@ const NAV_ITEMS: { id: NavSection; label: string; shortLabel: string; roadmapSta
   { id: 'ecommerce', label: 'E-commerce Command', shortLabel: 'Store', roadmapStage: 'Stage 4 · Active' },
   { id: 'finance', label: 'Financial Centre', shortLabel: 'Finance', roadmapStage: 'Stage 2 · Active' },
   { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Active' },
-  { id: 'marketing', label: 'Marketing Centre', shortLabel: 'Market', roadmapStage: 'Stage 6 · Planned' },
+  { id: 'marketing', label: 'Marketing Centre', shortLabel: 'Market', roadmapStage: 'Stage 6 · Active' },
   { id: 'analytics', label: 'Analytics', shortLabel: 'Stats', roadmapStage: 'Stage 7 · Planned' },
   { id: 'settings', label: 'Settings', shortLabel: 'Setup', roadmapStage: 'Stage 1 / 8 · Ready' },
 ];
@@ -731,6 +732,10 @@ export function App() {
 
         {activeNav === 'ai' && <AiWorkforce darkMode={darkMode} />}
 
+        {activeNav === 'marketing' && (
+          <MarketingCentre onAddFinancialRecord={handleAddRecord} darkMode={darkMode} />
+        )}
+
         {activeNav === 'settings' && (
           <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -779,6 +784,7 @@ export function App() {
           activeNav !== 'ecommerce' &&
           activeNav !== 'finance' &&
           activeNav !== 'ai' &&
+          activeNav !== 'marketing' &&
           activeNav !== 'settings' && (
             <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -810,14 +816,14 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSelectNav('ai')}
+                  onClick={() => handleSelectNav('marketing')}
                   className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
                     darkMode
                       ? 'border-slate-700 text-slate-200'
                       : 'border-slate-300 text-slate-800'
                   }`}
                 >
-                  Open AI Workforce
+                  Open Marketing Centre
                 </button>
               </div>
             </section>
