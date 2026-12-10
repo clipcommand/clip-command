@@ -1,25 +1,17 @@
-export interface AppConfig {
-  appName: string;
-  version: string;
-  currency: 'MYR';
-  budgetMode: 'RM0';
-  supabaseUrl: string;
-  supabaseAnonKey: string;
-  isSupabaseConfigured: boolean;
-}
+const viteEnv = (
+  import.meta as unknown as { env?: Record<string, string | undefined> }
+).env;
 
-export function getAppConfig(): AppConfig {
-  const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
-  const supabaseAnonKey =
-    (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
+export const appConfig = {
+  appName: 'CLIP COMMAND V2',
+  currency: 'MYR',
+  currencySymbol: 'RM',
+  initialBudget: 0,
+  supabaseUrl: viteEnv?.VITE_SUPABASE_URL ?? '',
+  supabaseAnonKey: viteEnv?.VITE_SUPABASE_ANON_KEY ?? '',
+  isSupabaseConfigured: Boolean(
+    viteEnv?.VITE_SUPABASE_URL && viteEnv?.VITE_SUPABASE_ANON_KEY
+  ),
+};
 
-  return {
-    appName: 'CLIP COMMAND',
-    version: 'V2',
-    currency: 'MYR',
-    budgetMode: 'RM0',
-    supabaseUrl,
-    supabaseAnonKey,
-    isSupabaseConfigured: Boolean(supabaseUrl && supabaseAnonKey),
-  };
-}
+export default appConfig;
