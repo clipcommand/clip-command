@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CreatorCommand } from './components/CreatorCommand';
+import { EcommerceCommand } from './components/EcommerceCommand';
 import {
   FinancialCentre,
   type FinancialRecord,
@@ -124,7 +125,7 @@ const INITIAL_RECORDS: FinancialRecord[] = [
 const NAV_ITEMS: { id: NavSection; label: string; shortLabel: string; roadmapStage: string }[] = [
   { id: 'overview', label: 'Overview', shortLabel: 'Home', roadmapStage: 'Stage 1 · Active' },
   { id: 'creator', label: 'Creator Command', shortLabel: 'Creator', roadmapStage: 'Stage 3 · Active' },
-  { id: 'ecommerce', label: 'E-commerce Command', shortLabel: 'Store', roadmapStage: 'Stage 4 · Planned' },
+  { id: 'ecommerce', label: 'E-commerce Command', shortLabel: 'Store', roadmapStage: 'Stage 4 · Active' },
   { id: 'finance', label: 'Financial Centre', shortLabel: 'Finance', roadmapStage: 'Stage 2 · Active' },
   { id: 'ai', label: 'AI Workforce', shortLabel: 'AI', roadmapStage: 'Stage 5 · Planned' },
   { id: 'marketing', label: 'Marketing Centre', shortLabel: 'Market', roadmapStage: 'Stage 6 · Planned' },
@@ -727,6 +728,10 @@ export function App() {
           <CreatorCommand onAddFinancialRecord={handleAddRecord} darkMode={darkMode} />
         )}
 
+        {activeNav === 'ecommerce' && (
+          <EcommerceCommand onAddFinancialRecord={handleAddRecord} darkMode={darkMode} />
+        )}
+
         {activeNav === 'finance' && (
           <FinancialCentre
             records={records}
@@ -781,6 +786,7 @@ export function App() {
 
         {activeNav !== 'overview' &&
           activeNav !== 'creator' &&
+          activeNav !== 'ecommerce' &&
           activeNav !== 'finance' &&
           activeNav !== 'settings' && (
             <section className={`rounded-xl border p-5 space-y-4 ${cardClasses}`}>
@@ -835,14 +841,14 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSelectNav('creator')}
+                  onClick={() => handleSelectNav('ecommerce')}
                   className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
                     darkMode
                       ? 'border-slate-700 text-slate-200'
                       : 'border-slate-300 text-slate-800'
                   }`}
                 >
-                  Open Creator Command
+                  Open E-commerce Command
                 </button>
               </div>
             </section>
