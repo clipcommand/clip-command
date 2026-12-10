@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 244 246 250;
+  --surface: 255 255 255;
+  --border: 226 230 238;
+  --text: 15 23 42;
+  --muted: 100 116 139;
+  --accent: 99 102 241;
+  --good: 22 163 74;
+  --warn: 217 119 6;
+  --bad: 220 38 38;
+}
+
+.dark {
+  --bg: 11 15 23;
+  --surface: 19 26 38;
+  --border: 36 46 63;
+  --text: 232 237 245;
+  --muted: 140 153 173;
+  --accent: 129 140 248;
+  --good: 52 211 153;
+  --warn: 251 191 36;
+  --bad: 248 113 113;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: rgb(var(--bg));
+  color: rgb(var(--text));
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  padding-bottom: env(safe-area-inset-bottom);
+}
